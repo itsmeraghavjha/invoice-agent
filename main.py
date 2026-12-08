@@ -25,6 +25,14 @@ def normalize_date(date_str):
     except:
         return date_str
 
+def limit_text(text, max_len=50, remove_periods=False):
+    """Trims text to max_len characters, optionally removing full stops first."""
+    if text is None: return ''
+    text = str(text)
+    if remove_periods:
+        text = text.replace('.', '')
+    return text.strip()[:max_len].rstrip()
+
 def parse_smart_date(folder_name):
     match = re.search(r'([a-zA-Z]{3,})[^0-9]*(\d{2,4})', folder_name)
     if not match: return None
@@ -233,9 +241,9 @@ def process_non_po_invoice(pdf_info):
                 'Vendor Code': vendor_no,
                 'Gross Amount': data.get('gross_amount'),
                 'Plant': plant.replace('COMN', '') if plant else '', 
-                'Header Text': data.get('header_text'),
+                'Header Text': limit_text(data.get('header_text'), remove_periods=True),
                 'Line Item No': idx,
-                'Item Test': item.get('item_text'),
+                'Item Test': limit_text(item.get('item_text')),
                 'Item Gross Value': item.get('item_gross_value'),
                 'HSN Code': item.get('hsn_code'),
                 'WT Amt': data.get('withholding_tax_base'),
